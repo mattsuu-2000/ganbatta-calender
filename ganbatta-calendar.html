@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>がんばったカレンダー</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 明るく、ごほうびシールの台紙のような楽しさ。でも書く欄は広く、すっきり。
+   IDEA: 習い事の「スタンプカード」。1回ごとに大きな評価マスと、ためると嬉しい星。
+   PICTURE: 用紙そのもの。上部に太陽と星のイラスト、下部に色をぬる星のトラック。
+   COLOUR and TYPE: テーマ色1色＋黄色のアクセント、白い紙。Zen Maru Gothic。
+   LAYOUT: 左に設定パネル、右にA4プレビュー。印刷時は用紙だけ。 */
+:root{color-scheme:light dark;--bg:light-dark(#eef1f5,#1b1e24);--ink:light-dark(#22252b,#e9ebef);--panel:light-dark(#fff,#262a32);--line:light-dark(#d9dde4,#3a3f49)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Meiryo",sans-serif;overflow-x:clip}
+.app{display:grid;grid-template-columns:300px minmax(0,1fr);gap:28px;max-width:1240px;margin:0 auto;padding:24px max(3vw,16px)}
+.panel{background:var(--panel);border-radius:18px;padding:20px;align-self:start;position:sticky;top:16px;border:1px solid var(--line)}
+.panel h1{font-size:24px;line-height:1.1;margin:0 0 4px}
+.panel p.sub{margin:0 0 16px;font-size:14px;opacity:.75}
+.f{display:grid;gap:4px;margin-bottom:12px}
+.f label{font-size:14px;font-weight:700}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:light-dark(#fff,#1f232a);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #ffb400;outline-offset:2px}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.seg button{font:inherit;font-weight:700;min-height:44px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--c);color:#fff}
+.sw{display:flex;gap:10px}
+.sw button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.sw button[aria-pressed=true]{border-color:var(--ink)}
+.print{width:100%;font:inherit;font-weight:900;font-size:18px;min-height:52px;border:0;border-radius:14px;background:var(--c);color:#fff;cursor:pointer;margin-top:6px}
+.note{font-size:13px;opacity:.75;margin:8px 0 0}
+.stage{overflow-x:auto;padding-bottom:8px}
+/* ---- A4 sheet ---- */
+.sheet{--c:#ff7a1a;--c2:#fff1e4;width:210mm;height:297mm;padding:10mm;background:#fff;color:#2a2a2a;margin:0 auto;box-shadow:0 8px 30px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:4mm;-webkit-print-color-adjust:exact;print-color-adjust:exact;transform-origin:top left}
+.hd{position:relative;background:var(--c);color:#fff;border-radius:7mm;padding:5mm 7mm;display:flex;align-items:center;gap:5mm;overflow:hidden;flex:none}
+.hd svg.deco{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hd .ttl{position:relative;flex:1}
+.hd .ym{font-size:6mm;font-weight:700;line-height:1;opacity:.95}
+.hd h2{margin:1.5mm 0 0;font-size:11mm;line-height:1.05;font-weight:900;letter-spacing:.02em;text-shadow:0 .6mm 0 rgba(0,0,0,.15)}
+.hd .who{position:relative;background:#fff;color:#333;border-radius:4mm;padding:2.5mm 4mm;min-width:58mm;font-size:4mm;font-weight:700}
+.hd .who b{display:block;border-bottom:.4mm dashed #bbb;min-height:9mm;font-size:6.5mm;line-height:9mm;padding-left:1mm}
+.legend{display:flex;gap:3mm;justify-content:center;flex:none;font-size:4.2mm;font-weight:700}
+.legend span{background:var(--c2);border-radius:99px;padding:1mm 4mm}
+.legend i{font-style:normal;font-size:5.2mm;color:var(--c);margin-right:1mm}
+.body{flex:1;display:flex;flex-direction:column;gap:3mm;min-height:0}
+/* weekly */
+.wk{flex:1 1 0;min-height:0;overflow:hidden;display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:34mm 1fr 44mm;gap:4mm;align-items:stretch;border:.6mm solid var(--c);border-radius:6mm;padding:3mm;background:#fff}
+.dt{background:var(--c2);border-radius:4mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.dt .n{font-size:4mm;font-weight:700;color:var(--c)}
+.dt .d{font-size:12mm;font-weight:900;line-height:1}
+.dt .w{font-size:4.5mm;font-weight:700;margin-top:1mm;background:var(--c);color:#fff;border-radius:99px;padding:0 3mm}
+.cm{display:flex;flex-direction:column;justify-content:space-between;padding:1mm 0}
+.cm .lb{font-size:3.8mm;font-weight:700;color:#777}
+.cm .ln{border-bottom:.35mm dashed #c9c9c9;flex:1;max-height:11mm}
+.cm .ls{font-size:5mm;font-weight:900;color:var(--c)}
+.ev{border:.6mm dashed var(--c);border-radius:50%;aspect-ratio:1;height:100%;max-width:100%;margin:auto;display:flex;align-items:flex-start;justify-content:center;padding-top:2.5mm;font-size:3.4mm;color:#aaa;font-weight:700;position:relative}
+.ev::after{content:"";position:absolute;inset:2.5mm;border-radius:50%;background:radial-gradient(circle at 50% 50%,#fffbe8 0 60%,transparent 61%)}
+.ev span{position:relative;z-index:1}
+/* daily */
+.cal{flex:1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));grid-template-rows:auto;gap:1.6mm;min-height:0}
+.cal .h{text-align:center;font-weight:900;font-size:4.5mm;background:var(--c);color:#fff;border-radius:2.5mm;padding:1mm 0}
+.cal .h.su{background:#e8473f}.cal .h.sa{background:#2f7de1}
+.cell{border:.45mm solid var(--c);border-radius:3mm;position:relative;padding:1.2mm 1.8mm;background:#fff}
+.cell .d{font-size:5mm;font-weight:900;line-height:1}
+.cell.su .d{color:#e8473f}.cell.sa .d{color:#2f7de1}
+.cell .o{position:absolute;right:2mm;bottom:2mm;width:58%;aspect-ratio:1;border:.4mm dashed #d6d6d6;border-radius:50%}
+.cell.x{border:0;background:transparent}
+.cell.x .o{display:none}
+/* footer */
+.ft{flex:none;display:grid;grid-template-columns:1fr 62mm;gap:4mm}
+.stars{background:var(--c2);border-radius:5mm;padding:2.5mm 4mm}
+.stars .lb,.goal .lb{font-size:4mm;font-weight:900;color:var(--c)}
+.stars .tr{display:flex;flex-wrap:wrap;gap:1.2mm;margin-top:1mm}
+.stars svg{width:11mm;height:11mm}
+.cnt{display:flex;gap:4mm;margin-top:1.5mm;font-size:5.5mm;font-weight:900}
+.cnt span{display:flex;align-items:flex-end;gap:1mm}
+.cnt u{display:inline-block;width:12mm;border-bottom:.4mm solid #999;text-decoration:none}
+.goal{border:.6mm solid #ffc21a;border-radius:5mm;padding:2.5mm 4mm;background:#fffbe8}
+.goal .ln{border-bottom:.35mm dashed #c9c9c9;height:9mm}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.panel{position:static}}
+@media print{
+  @page{size:A4 portrait;margin:0}
+  html,body{background:#fff}
+  .panel{display:none}
+  .app{display:block;padding:0;max-width:none}
+  .stage{overflow:visible;padding:0}
+  .sheet{box-shadow:none;margin:0;transform:none!important}
+}
+@media(prefers-reduced-motion:no-preference){.sheet{transition:opacity .2s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="panel" id="panel">
+    <h1>がんばったカレンダー</h1>
+    <p class="sub">えらぶと日付が自動で入ります。A4でそのまま印刷できます。</p>
+    <div class="row2">
+      <div class="f"><label for="y">年</label><select id="y"></select></div>
+      <div class="f"><label for="m">月</label><select id="m"></select></div>
+    </div>
+    <div class="f"><label>形式</label>
+      <div class="seg" id="mode"><button type="button" data-v="week">毎週</button><button type="button" data-v="day">毎日</button></div>
+    </div>
+    <div class="f" id="wdf"><label for="wd">曜日（毎週のとき）</label>
+      <select id="wd"><option value="0">日曜日</option><option value="1">月曜日</option><option value="2">火曜日</option><option value="3">水曜日</option><option value="4">木曜日</option><option value="5">金曜日</option><option value="6">土曜日</option></select>
+    </div>
+    <div class="f"><label for="ttl">タイトル</label><input id="ttl" maxlength="16"></div>
+    <div class="f"><label for="nm">なまえ（空欄なら手書き）</label><input id="nm" maxlength="12" placeholder="例：はると"></div>
+    <div class="f"><label for="goal">ごほうび（空欄なら手書き）</label><input id="goal" maxlength="20" placeholder="例：すきなおやつ"></div>
+    <div class="f"><label>いろ</label><div class="sw" id="sw"></div></div>
+    <button class="print" id="pr" type="button">いんさつする</button>
+    <p class="note" id="pn">印刷画面が開かないときは Ctrl+P（Macは ⌘+P）。用紙A4・倍率100%・余白なし／最小で印刷してください。</p>
+  </aside>
+  <main class="stage" id="stage"><div class="sheet" id="sheet"></div></main>
+</div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const W=['日','月','火','水','木','金','土'];
+const THEMES=[{k:'orange',c:'#ff7a1a',c2:'#fff1e4',n:'オレンジ'},{k:'sky',c:'#2b8be6',c2:'#e7f2fd',n:'そら'},{k:'peach',c:'#ec5a92',c2:'#fdeaf2',n:'もも'},{k:'grape',c:'#7a5ae0',c2:'#efeafd',n:'ぶどう'}];
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const now=new Date();
+let st={y:now.getFullYear(),m:now.getMonth()+2,mode:'week',wd:6,ttl:'がんばったカレンダー',nm:'',goal:'',th:'orange'};
+if(st.m>12){st.m=1;st.y++}
+try{const s=JSON.parse(localStorage.getItem('gcal')||'null');if(s)st={...st,...s,y:st.y,m:st.m}}catch(e){}
+const save=()=>{try{localStorage.setItem('gcal',JSON.stringify(st))}catch(e){}};
+
+for(let y=now.getFullYear()-1;y<=now.getFullYear()+3;y++)$('y').insertAdjacentHTML('beforeend',`<option value="${y}">${y}年</option>`);
+for(let m=1;m<=12;m++)$('m').insertAdjacentHTML('beforeend',`<option value="${m}">${m}月</option>`);
+$('sw').innerHTML=THEMES.map(t=>`<button type="button" data-k="${t.k}" aria-label="${t.n}" title="${t.n}" style="background:${t.c}"></button>`).join('');
+
+const star=(fill)=>`<svg viewBox="0 0 24 24"><path d="M12 2.2l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.3 1.3-6.6L2.5 9.1l6.6-.8z" fill="${fill}" stroke="#f2b200" stroke-width="1.2" stroke-linejoin="round"/></svg>`;
+const deco=`<svg class="deco" viewBox="0 0 600 120" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+  <circle cx="560" cy="18" r="62" fill="#fff" opacity=".14"/><circle cx="560" cy="18" r="40" fill="#ffd23f"/>
+  <g fill="#fff" opacity=".9">${[[440,30,7],[480,92,5],[395,80,4],[505,55,3],[350,22,3]].map(([x,y,r])=>`<path transform="translate(${x} ${y}) scale(${r/6})" d="M0-6l1.8 4.2 4.2 1.8-4.2 1.8L0 6l-1.8-4.2L-6 0l4.2-1.8z"/>`).join('')}</g>
+  <path d="M0 120 Q150 92 300 110 T600 100 V120Z" fill="#fff" opacity=".18"/></svg>`;
+
+function render(){
+  const t=THEMES.find(x=>x.k===st.th)||THEMES[0];
+  const sh=$('sheet');sh.style.setProperty('--c',t.c);sh.style.setProperty('--c2',t.c2);
+  document.documentElement.style.setProperty('--c',t.c);
+  const y=+st.y,m=+st.m,last=new Date(y,m,0).getDate(),first=new Date(y,m-1,1).getDay();
+  const name=st.nm?esc(st.nm):'';
+  let body='',count=0;
+  if(st.mode==='week'){
+    const ds=[];for(let d=1;d<=last;d++)if(new Date(y,m-1,d).getDay()==st.wd)ds.push(d);
+    count=ds.length;
+    body=ds.map((d,i)=>`<div class="wk">
+      <div class="dt"><div class="n">${i+1}かいめ</div><div class="d">${m}/${d}</div><div class="w">${W[st.wd]}ようび</div></div>
+      <div class="cm"><div class="lb">きょう がんばったこと</div><div class="ln"></div><div class="ln"></div><div class="lb">おうちの人から ひとこと</div><div class="ln"></div></div>
+      <div class="ev"><span>◎ ○ △</span></div></div>`).join('');
+  }else{
+    count=last;
+    let cells=W.map((w,i)=>`<div class="h ${i==0?'su':i==6?'sa':''}">${w}</div>`).join('');
+    const total=Math.ceil((first+last)/7)*7;
+    for(let i=0;i<total;i++){const d=i-first+1,wd=i%7;
+      cells+=d<1||d>last?`<div class="cell x"></div>`:`<div class="cell ${wd==0?'su':wd==6?'sa':''}"><div class="d">${d}</div><div class="o"></div></div>`}
+    body=`<div class="cal" style="grid-template-rows:auto repeat(${total/7},minmax(0,1fr))">${cells}</div>`;
+  }
+  const track=st.mode==='week'
+    ?`<div class="lb">◎のときは ほしに いろを ぬろう！</div><div class="tr">${Array.from({length:count},()=>star('#fff')).join('')}</div>`
+    :`<div class="lb">こんげつの けっか</div><div class="cnt"><span>◎<u></u>こ</span><span>○<u></u>こ</span><span>△<u></u>こ</span></div>`;
+  sh.innerHTML=`<div class="hd">${deco}<div class="ttl"><div class="ym">${y}ねん ${m}がつ${st.mode==='week'?`・まいしゅう${W[st.wd]}ようび`:''}</div><h2>${esc(st.ttl||'がんばったカレンダー')}</h2></div>
+    <div class="who">なまえ<b>${name}</b></div></div>
+    <div class="legend"><span><i>◎</i>すごくがんばった！</span><span><i>○</i>がんばった</span><span><i>△</i>つぎはがんばろう</span></div>
+    <div class="body">${body}</div>
+    <div class="ft"><div class="stars">${track}</div><div class="goal"><div class="lb">ぜんぶ がんばったら…</div>${st.goal?`<div style="font-size:5.5mm;font-weight:900;padding-top:1.5mm">${esc(st.goal)}</div>`:'<div class="ln"></div>'}</div></div>`;
+  $('y').value=y;$('m').value=m;$('wd').value=st.wd;$('ttl').value=st.ttl;$('nm').value=st.nm;$('goal').value=st.goal;
+  for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.v===st.mode);
+  for(const b of $('sw').children)b.setAttribute('aria-pressed',b.dataset.k===st.th);
+  $('wdf').style.display=st.mode==='week'?'':'none';
+  fit();save();
+}
+function fit(){const sh=$('sheet'),stg=$('stage');sh.style.transform='';
+  const w=stg.clientWidth,sw=sh.offsetWidth;
+  if(sw>w){const s=w/sw;sh.style.transform=`scale(${s})`;stg.style.height=sh.offsetHeight*s+'px'}else stg.style.height='';}
+const ro=new ResizeObserver(fit);ro.observe($('stage'));
+$('y').onchange=e=>{st.y=+e.target.value;render()};
+$('m').onchange=e=>{st.m=+e.target.value;render()};
+$('wd').onchange=e=>{st.wd=+e.target.value;render()};
+for(const k of ['ttl','nm','goal'])$(k).oninput=e=>{st[k]=e.target.value;render()};
+$('mode').onclick=e=>{const b=e.target.closest('button');if(b){st.mode=b.dataset.v;render()}};
+$('sw').onclick=e=>{const b=e.target.closest('button');if(b){st.th=b.dataset.k;render()}};
+$('pr').onclick=()=>{try{window.print()}catch(e){}};
+render();
+}
+</script>
+</body>
+</html>
